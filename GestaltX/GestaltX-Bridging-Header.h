@@ -14,6 +14,7 @@
 #import "GXDeviceIdentity.h"
 #import "GXCustomizationAccess.h"
 #import "GXHotd0gAccess.h"
+#import "GXMGTokenAccess.h"
 #import "GXSandboxToken.h"
 #import "GXProbeShim.h"
 

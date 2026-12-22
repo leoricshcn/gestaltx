@@ -2,9 +2,17 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
-## [1.2.0] - 2026-12-22
+## [1.2.3] - 2026-12-23
 
-Build `12222100`.
+Build `12230022`.
+
+### Fixed
+
+- Fixed several LiveContainer issues.
+
+## [1.2.1] - 2026-12-22
+
+Build `12222343`.
 
 ### Added
 
@@ -15,6 +23,11 @@ Build `12222100`.
 
 - MobileGestalt token route rebuilt on top of splork (a fork of hotd0g),
   using an ordinary signed App Group — no private entitlements required.
+
+### Fixed
+
+- Fixed certificate and App Group data loss when GestaltX runs inside LiveContainer. On iOS 27.3 and later protected LiveContainer/App Group containers are refused (use an extra unused App Group or install GestaltX standalone); iOS 27.2 and earlier may use the legacy `Library/Caches`-only route.
+- Made MG cache container-root swaps crash-recoverable and removed the destructive verify-miss container orphaning path.
 
 ## [1.1.1] - 2026-11-14
 

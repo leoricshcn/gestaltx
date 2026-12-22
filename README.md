@@ -4,7 +4,7 @@
 
 <h1 align="center">GestaltX</h1>
 
-[![Version](https://img.shields.io/badge/version-1.2.0-blue)](https://github.com/huamidev/GestaltX)
+[![Version](https://img.shields.io/badge/version-1.2.3-blue)](https://github.com/huamidev/GestaltX)
 [![Platform](https://img.shields.io/badge/iOS-26.0%20%7C%2027.4%20Beta-black?logo=apple)](#compatibility)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift)](https://github.com/huamidev/GestaltX)
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
@@ -48,6 +48,8 @@ Recovery currently recognizes iPhone 11 through iPhone 15/15 Plus (including the
 Supports **iOS / iPadOS 26.0 – 27.4 Beta**. On iOS 26 and 27.0–27.2 the MobileGestalt cache uses the legacy App Group container query; iOS 27.3+ uses the hotd0g/splork parent grant plus single-group race. Powered by [worse_query](https://github.com/forcequitOS/worse_query) and [hotd0g](https://github.com/lostfnm/hotd0g). **worse_query only works on iOS / iPadOS 27.3 beta 1 and earlier; 27.3 beta 2 and later use the hotd0g/splork route for MobileGestalt access.** Available features depend on the device and OS; local plist editing is also supported.
 
 Signing requires a certificate and provisioning profile with at least one usable App Group. Sign the app and its embedded share extension with at least one **common App Group**, and keep the extension when re-signing. Both processes detect their actual signed App Groups at runtime. Distributed IPAs carry ad-hoc signatures with these entitlements embedded so SideStore and AltStore can detect them when re-signing; they are not signed with a developer certificate.
+
+> **LiveContainer:** GestaltX 1.2.3 supports LiveContainer safely. On iOS 27.3 and later, LiveContainer needs at least one additional non-active, empty App Group (the default SideStore + AltStore entitlement pair usually provides one if the other store is unused; otherwise sign LiveContainer with an extra unused App Group). GestaltX never touches LiveContainer's active App Group; if no safe extra group exists, MG access is blocked. On iOS 27.2 and earlier the legacy `Library/Caches`-only route is used. With only one App Group, use the standalone GestaltXHelper token flow or install GestaltX standalone.
 
 ## Download
 
