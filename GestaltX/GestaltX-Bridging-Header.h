@@ -13,6 +13,8 @@
 
 #import "GXDeviceIdentity.h"
 #import "GXCustomizationAccess.h"
+#import "GXHotd0gAccess.h"
+#import "GXSandboxToken.h"
 #import "GXProbeShim.h"
 
 // Native device console (gx_device_console). Declarations only; the symbols are

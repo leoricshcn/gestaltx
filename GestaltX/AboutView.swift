@@ -65,6 +65,7 @@ struct AboutView: View {
                 }
             }
             Section {
+                NavigationLink { SandboxTokenView() } label: { Label(L("Sandbox Token (blobswap)"), systemImage: "key.horizontal") }
                 NavigationLink { CreditsView() } label: { Label(L("Credits & Licenses"), systemImage: "text.book.closed") }
             } footer: {
                 aboutFooter.padding(.top, 8)
@@ -101,6 +102,7 @@ struct CreditsView: View {
             Section(L("Credits")) {
                 credit("hotd0g", author: "lostfnm · Simon Münch", url: "https://github.com/lostfnm/hotd0g")
                 credit("Splork", author: "huami1314 · lostfnm", url: "https://github.com/huami1314/splork")
+                credit("blobswap", author: "YangJiiii · rooootdev", url: "https://github.com/YangJiiii/blobswap")
                 credit("NeoSpring", author: "rooootdev · neonmodder123 · skadz108", url: "https://github.com/rooootdev/neospring")
                 credit("Ketamine", author: "Nouvborne", url: "https://github.com/Nouvborne/Ketamine")
                 credit("MGKeys", author: "PoomSmart", url: "https://github.com/PoomSmart/MGKeys")

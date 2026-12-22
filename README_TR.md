@@ -82,6 +82,9 @@ GestaltX, iOS dil ayarlarınızı izler; varsayılan ve yedek dil İngilizce'dir
 ## Teşekkürler
 
 - [forcequitOS / Taj C — worse_query](https://github.com/forcequitOS/worse_query)
+- [lostfnm / Simon Münch — hotd0g](https://github.com/lostfnm/hotd0g)
+- [huami1314 / lostfnm — Splork (hotd0g fork)](https://github.com/huami1314/splork)
+- [YangJiiii / rooootdev — blobswap](https://github.com/YangJiiii/blobswap)
 - [neonmodder123](https://github.com/neonmodder123)
 - [skadz108](https://github.com/skadz108)
 - [rooootdev — NeoSpring](https://github.com/rooootdev/neospring)

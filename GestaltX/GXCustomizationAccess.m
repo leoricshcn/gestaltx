@@ -7,6 +7,7 @@
 #import "worse_query.h"
 #import "GXMGTokenAccess.h"
 #import "GXHotd0gAccess.h"
+#import "GXSandboxToken.h"
 #import <UIKit/UIKit.h>
 #include <sys/stat.h>
 #include <sys/mount.h>
@@ -474,6 +475,9 @@ static int64_t GXAcquireViaWorseQuery(NSString *path) {
 }
 
 + (int64_t)acquirePath:(NSString *)path {
+    if ([GXSandboxToken hasTokenCoverageForPath:path]) {
+        return GXSandboxTokenLeaseHandle;
+    }
     GXAccessRoute route = GXAccessRouteSelected();
     if ([GXMGTokenAccess handlesPath:path]) {
         return [GXMGTokenAccess acquireForPath:path route:route];
