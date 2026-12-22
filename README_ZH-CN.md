@@ -4,7 +4,7 @@
 
 <h1 align="center">GestaltX</h1>
 
-[![Version](https://img.shields.io/badge/version-1.2.3-blue)](https://github.com/huamidev/GestaltX)
+[![Version](https://img.shields.io/badge/version-1.2.4-blue)](https://github.com/huamidev/GestaltX)
 [![Platform](https://img.shields.io/badge/iOS-26.0%20%7C%2027.4%20Beta-black?logo=apple)](#兼容性)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift)](https://github.com/huamidev/GestaltX)
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
@@ -41,7 +41,7 @@
 
 签名所用的证书及描述文件必须提供至少一个可用的 App Group。主应用和内置分享扩展必须签入至少一个**相同的 App Group**，重签时请保留分享扩展。两者均会在运行时读取实际签名中的 App Group。发布的 IPA 使用 ad-hoc 签名嵌入这些 entitlements，便于 SideStore、AltStore 在重签时识别，不使用开发者证书。
 
-> **LiveContainer：** GestaltX 1.2.3 已支持在 LiveContainer 内安全使用。iOS 27.3 及以上需要 LiveContainer 至少有一个额外的非活动空 App Group（默认的 SideStore + AltStore 双 group 在另一个商店未使用时通常就满足；否则给 LiveContainer 额外签入一个未使用的 App Group）。GestaltX 不会碰 LiveContainer 的活动 App Group；没有安全额外 group 时会直接阻止 MG 访问。iOS 27.2 及以下走 legacy 路线，仅临时替换 `Library/Caches`。如果 LiveContainer 只有 1 个 App Group，请使用独立安装的 GestaltXHelper 生成 Token 导入，或独立安装 GestaltX。
+> **LiveContainer：** GestaltX 1.2.4 已支持在 LiveContainer 内安全使用。iOS 27.3 及以上需要 LiveContainer 至少有一个额外的非活动空 App Group（默认的 SideStore + AltStore 双 group 在另一个商店未使用时通常就满足；否则给 LiveContainer 额外签入一个未使用的 App Group）。GestaltX 不会碰 LiveContainer 的活动 App Group；没有安全额外 group 时会直接阻止 MG 访问。iOS 27.2 及以下走 legacy 路线，仅临时替换 `Library/Caches`。如果 LiveContainer 只有 1 个 App Group，请使用独立安装的 GestaltXHelper 生成 Token 导入，或独立安装 GestaltX。
 
 ## 下载
 

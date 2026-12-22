@@ -2,6 +2,16 @@
 
 English | [简体中文](CHANGELOG_ZH-CN.md)
 
+## [1.2.4] - 2026-12-23
+
+Build `12230121`.
+
+### Fixed
+
+- Fixed MobileGestalt token acquisition failing on iOS 27.3.1 after the App Group container path switches to another UUID.
+- Improved LiveContainer handling: safely supports an additional empty App Group on iOS 27.3+ while active and protected containers remain blocked.
+- Removed the ineffective legacy fallback after iOS 27.3+ race failures.
+
 ## [1.2.3] - 2026-12-23
 
 Build `12230022`.

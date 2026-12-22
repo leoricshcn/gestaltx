@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md) | 简体中文
 
+## [1.2.4] - 2026-12-23
+
+构建号 `12230121`。
+
+### 修复
+
+- 修复 iOS 27.3.1 上 App Group 容器路径切换到其他 UUID 后 MobileGestalt token 获取失败的问题。
+- 改进 LiveContainer 处理：iOS 27.3+ 可安全使用额外的空 App Group，活动容器和受保护容器仍会被拦截。
+- 移除 iOS 27.3+ 竞态失败后无效的 legacy 兜底流程。
+
 ## [1.2.3] - 2026-12-23
 
 构建号 `12230022`。

@@ -4,7 +4,7 @@
 
 <h1 align="center">GestaltX</h1>
 
-[![Version](https://img.shields.io/badge/version-1.2.3-blue)](https://github.com/huamidev/GestaltX)
+[![Version](https://img.shields.io/badge/version-1.2.4-blue)](https://github.com/huamidev/GestaltX)
 [![Platform](https://img.shields.io/badge/iOS-26.0%20%7C%2027.4%20Beta-black?logo=apple)](#互換性)
 [![SwiftUI](https://img.shields.io/badge/Swift-SwiftUI-orange?logo=swift)](https://github.com/huamidev/GestaltX)
 [![License](https://img.shields.io/badge/license-GPLv3-blue)](LICENSE)
@@ -41,7 +41,7 @@ iPhone と iPad 向けの MobileGestalt エディターです。開発者は [hu
 
 署名には、使用可能な App Group を少なくとも 1 つ含む証明書とプロビジョニングプロファイルが必要です。アプリとそれに埋め込まれた共有拡張機能は、少なくとも 1 つの **共通の App Group** で署名し、再署名の際も拡張機能を残してください。どちらのプロセスも、実際に署名された App Group を実行時に検出します。配布されている IPA には、これらのエンタイトルメントを埋め込んだ ad-hoc 署名が施されているため、SideStore や AltStore が再署名時にそれらを検出できます。開発者証明書では署名されていません。
 
-> **LiveContainer：** GestaltX 1.2.3 は LiveContainer 内での安全な使用に対応しています。iOS 27.3 以降では、LiveContainer に非アクティブで空の追加 App Group が最低 1 つ必要です（デフォルトの SideStore + AltStore の 2 グループは、もう一方のストアを使っていなければ通常そのまま利用できます。ない場合は未使用の App Group を追加して署名してください）。GestaltX は LiveContainer のアクティブな App Group には触れません。安全な追加グループがない場合は MG アクセスをブロックします。iOS 27.2 以前はレガシーの `Library/Caches` 専用ルートを使用します。App Group が 1 つしかない場合は、単体インストールした GestaltXHelper でトークンを生成してインポートするか、GestaltX を単体でインストールしてください。
+> **LiveContainer：** GestaltX 1.2.4 は LiveContainer 内での安全な使用に対応しています。iOS 27.3 以降では、LiveContainer に非アクティブで空の追加 App Group が最低 1 つ必要です（デフォルトの SideStore + AltStore の 2 グループは、もう一方のストアを使っていなければ通常そのまま利用できます。ない場合は未使用の App Group を追加して署名してください）。GestaltX は LiveContainer のアクティブな App Group には触れません。安全な追加グループがない場合は MG アクセスをブロックします。iOS 27.2 以前はレガシーの `Library/Caches` 専用ルートを使用します。App Group が 1 つしかない場合は、単体インストールした GestaltXHelper でトークンを生成してインポートするか、GestaltX を単体でインストールしてください。
 
 ## ダウンロード
 

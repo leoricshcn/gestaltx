@@ -236,7 +236,7 @@ static NSString *GXMGSwapBackupPath(NSString *containerPath) {
 /// Restore an interrupted container-root swap. The backup is moved back when
 /// the container is missing or still a symlink; if container manager recreated
 /// the directory, merge the original contents back without touching metadata.
-static BOOL GXMGRestoreSwapBackup(NSString *containerPath) {
+static BOOL GXMGRestoreSwapBackupInternal(NSString *containerPath, BOOL logRestore) {
     if (!containerPath.length) return YES;
     NSString *backup = GXMGSwapBackupPath(containerPath);
     struct stat backupSt, containerSt;
@@ -255,12 +255,12 @@ static BOOL GXMGRestoreSwapBackup(NSString *containerPath) {
     }
     if (!exists) {
         if (rename(backup.fileSystemRepresentation, containerPath.fileSystemRepresentation) == 0) {
-            GXMLog(@"swap recovery restored %@", containerPath);
+            if (logRestore) GXMLog(@"swap recovery restored %@", containerPath);
             return YES;
         }
         NSError *moveError = nil;
         if ([[NSFileManager defaultManager] moveItemAtPath:backup toPath:containerPath error:&moveError]) {
-            GXMLog(@"swap recovery moved backup to %@", containerPath);
+            if (logRestore) GXMLog(@"swap recovery moved backup to %@", containerPath);
             return YES;
         }
         GXMLog(@"swap recovery restore failed %@ -> %@: %@", backup, containerPath,
@@ -277,8 +277,16 @@ static BOOL GXMGRestoreSwapBackup(NSString *containerPath) {
         return NO;
     }
     [[NSFileManager defaultManager] removeItemAtPath:backup error:nil];
-    GXMLog(@"swap recovery merged backup into %@", containerPath);
+    if (logRestore) GXMLog(@"swap recovery merged backup into %@", containerPath);
     return YES;
+}
+
+static BOOL GXMGRestoreSwapBackup(NSString *containerPath) {
+    return GXMGRestoreSwapBackupInternal(containerPath, YES);
+}
+
+static BOOL GXMGRestoreSwapBackupQuiet(NSString *containerPath) {
+    return GXMGRestoreSwapBackupInternal(containerPath, NO);
 }
 
 /// Scan the App Group parent for leftovers from an interrupted race (process
@@ -426,6 +434,9 @@ static void *GXMGQueryThread(void *argument) {
             gMGRacePaths = @[];
             gMGRaceTokens = @[];
             gMGRaceCount = 0;
+            gMGRaceStart = GXMGNowUs();
+            gMGRaceEnd = gMGRaceStart;
+            gMGRaceGo = 1;
             return NULL;
         }
         gMGAPI.set_class(query, 7);
@@ -474,9 +485,7 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
     GXMLog(@"race group=%@ P=%@", group, containerPath);
     const uint64_t flags = 0xA300000000ULL; // includePath|includeInfo|includeCreator|type3
     NSString *backup = GXMGSwapBackupPath(containerPath);
-    // A verify miss and a normal result alternate when the container cache entry
-    // is recreated between attempts. Sweep in 2 us steps so the attempts that
-    // land after verify still cover 0..240 us at 4 us spacing.
+    // 1.2.0-style race: sweep 0..240 us in 2 us steps with jitter.
     for (int attempt = 0; attempt < 120; attempt++) {
         struct stat current;
         if (lstat(containerPath.fileSystemRepresentation, &current) != 0 || !S_ISDIR(current.st_mode)) {
@@ -548,7 +557,7 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
             if (lstat(symbolic.fileSystemRepresentation, &symbolSt) == 0 && S_ISLNK(symbolSt.st_mode)) {
                 unlink(symbolic.fileSystemRepresentation);
             }
-            if (!GXMGRestoreSwapBackup(containerPath)) cleanupOK = NO;
+            if (!GXMGRestoreSwapBackupQuiet(containerPath)) cleanupOK = NO;
         } else {
             struct stat symbolSt;
             if (lstat(symbolic.fileSystemRepresentation, &symbolSt) == 0 && S_ISLNK(symbolSt.st_mode)) {
@@ -602,6 +611,25 @@ static int64_t GXMGRaceTokenForGroup(NSString *group, NSMutableDictionary<NSStri
         }
         if (!found || count < 1) {
             GXMLog(@"race attempt%d verify miss; retrying without moving container away", attempt);
+            NSString *refreshed = GXMGContainerPathForGroup(group);
+            if (!refreshed.length) {
+                GXMLog(@"race attempt%d verify miss; could not resolve current container", attempt);
+                return GXMGTokenErrorRaceFailed;
+            }
+            if (![refreshed isEqualToString:containerPath]) {
+                if ([GXMGTokenAccess isProtectedAppGroup:group containerPath:refreshed]) {
+                    GXMLog(@"race attempt%d container drifted to protected path %@; stopping", attempt, refreshed);
+                    return GXMGTokenErrorProtectedGroup;
+                }
+                GXMLog(@"race attempt%d containerPath switched %@ -> %@", attempt, containerPath, refreshed);
+                containerPath = refreshed;
+                backup = GXMGSwapBackupPath(containerPath);
+                if (!GXMGRestoreSwapBackup(containerPath)) {
+                    GXMLog(@"race attempt%d new container pending backup recovery failed", attempt);
+                    return GXMGTokenErrorRaceFailed;
+                }
+                GXMGRecoverStaleCachesBackup(containerPath);
+            }
         }
     }
     return GXMGTokenErrorRaceFailed;
@@ -744,18 +772,42 @@ static int64_t GXMGLegacyTokenForGroup(NSString *group, NSMutableDictionary<NSSt
         if (inLC) return YES;
     }
 
-    // Inside LiveContainer, only an empty container (optionally the empty
-    // Library/Caches directory created by LiveContainer's hook) is safe to use.
+    // Inside LiveContainer, only a container with no user data is safe to use.
+    // Container manager / LiveContainer may create empty skeleton directories
+    // (Library/Preferences, Documents, tmp, etc.), which are harmless; any real
+    // file, non-empty directory, plist, or Caches/GestaltX content is allowed
+    // only in the known cache/GestaltX locations.
     if (inLC) {
         NSArray<NSString *> *rootEntries = [fm contentsOfDirectoryAtPath:canonical error:nil];
         for (NSString *name in rootEntries) {
             if ([name isEqualToString:@".com.apple.mobile_container_manager.metadata.plist"]) continue;
-            if ([name isEqualToString:@"Library"] || [name isEqualToString:@"GestaltX"]) continue;
-            return YES;
-        }
-        NSArray<NSString *> *libraryEntries = [fm contentsOfDirectoryAtPath:[canonical stringByAppendingPathComponent:@"Library"] error:nil];
-        for (NSString *name in libraryEntries) {
-            if ([name isEqualToString:@"Caches"]) continue;
+            if ([name isEqualToString:@"GestaltX"]) continue;
+            NSString *item = [canonical stringByAppendingPathComponent:name];
+            BOOL isDir = NO;
+            if (![fm fileExistsAtPath:item isDirectory:&isDir]) continue;
+            if ([name isEqualToString:@"Library"]) {
+                NSArray<NSString *> *libraryEntries = [fm contentsOfDirectoryAtPath:item error:nil];
+                for (NSString *libName in libraryEntries) {
+                    if ([libName isEqualToString:@"Caches"]) continue;
+                    NSString *libItem = [item stringByAppendingPathComponent:libName];
+                    if ([libName isEqualToString:@"Preferences"]) {
+                        NSArray<NSString *> *prefs = [fm contentsOfDirectoryAtPath:libItem error:nil];
+                        if (prefs.count == 0) continue;
+                        return YES;
+                    }
+                    BOOL libIsDir = NO;
+                    if ([fm fileExistsAtPath:libItem isDirectory:&libIsDir] && libIsDir) {
+                        NSArray<NSString *> *sub = [fm contentsOfDirectoryAtPath:libItem error:nil];
+                        if (sub.count == 0) continue;
+                    }
+                    return YES;
+                }
+                continue;
+            }
+            if (isDir) {
+                NSArray<NSString *> *contents = [fm contentsOfDirectoryAtPath:item error:nil];
+                if (contents.count == 0) continue;
+            }
             return YES;
         }
     }
@@ -930,19 +982,8 @@ static int64_t GXMGLegacyTokenForGroup(NSString *group, NSMutableDictionary<NSSt
             return handle;
         }
         if (selectedRoute == GXAccessRouteAuto) {
-            gMGLogTag = @"worse_query";
-            GXMLog(@"splork race failed; trying worse_query legacy route");
-            for (NSString *group in safeGroups) {
-                handle = GXMGLegacyTokenForGroup(group, diagnostics);
-                if (handle >= 0) break;
-            }
-            if (handle >= 0) {
-                diagnostics[@"handle"] = @(handle);
-                BOOL writable = access(GXMGSystemGroupCaches.fileSystemRepresentation, W_OK) == 0;
-                diagnostics[@"cachesWritable"] = @(writable);
-                GXMLog(@"granted handle=%lld cachesWritable=%d", (long long)handle, writable);
-                return handle;
-            }
+            // Legacy Caches-only symlinks do not work on iOS 27.3+; do not
+            // touch the App Group Library after a failed race.
             if (handle != GXMGTokenErrorProtectedGroup) handle = GXMGTokenErrorRaceFailed;
         }
         diagnostics[@"handle"] = @(handle);
